@@ -178,7 +178,10 @@ const PAPER = {
 };
 const HC = {extra:4.8/IN, wrap:15/IN, hinge:10/IN, hAdd:6/IN};
 const PB_BLEED = 0.125;
-const TRIMS = [[5,8],[5.06,7.81],[5.25,8],[5.5,8.5],[6,9],[6.14,9.21],[7,10],[7.5,9.25],[8,10],[8.25,11],[8.5,8.5],[8.5,11]];
+/* Trim sizes as listed on KDP's trim size page (kdp.amazon.com): 16 paperback, 5 hardcover. */
+const PB_TRIMS = [[5,8],[5.25,8],[5.5,8.5],[6,9],[5.06,7.81],[6.14,9.21],[6.69,9.61],[7,10],[7.44,9.69],[7.5,9.25],[8,10],[8.5,11],[8.27,11.69],[8.25,6],[8.25,8.25],[8.5,8.5]];
+const HC_TRIMS = [[5.5,8.5],[6,9],[6.14,9.21],[7,10],[8.25,11]];
+const HC_PAPERS = ['bw_white','bw_cream','prem_color'];
 
 const T = {
  en:{
@@ -195,7 +198,7 @@ const T = {
   needPages:'Enter a page count to see the result.',
   hcRange:'KDP hardcover accepts 75 to 550 pages.', hcColor:'Hardcover spine factors for color paper are not printed on KDP\'s help page. This uses the paperback factor, so check the KDP Cover Calculator before you export.',
   spineText:'Spine text needs at least 79 pages.', noSpineText:'Below 79 pages KDP does not allow spine text.',
-  hcNote:'Hardcover (case laminate): KDP offers only a few trim sizes. Pick yours from KDP\'s list.',
+  hcNote:'Hardcover (case laminate) comes in 5 trim sizes, in black & white on white or cream paper, or premium color on white paper.',
   ctaH:'Need a cover made to these numbers?', ctaP:'I design paperback, hardcover and ebook covers to KDP print specs. Send me your trim size and page count.', ctaA:'Order on Fiverr',
   howH:'How the numbers are calculated',
   how:[
@@ -221,7 +224,7 @@ const T = {
   needPages:'Nhập số trang để xem kết quả.',
   hcRange:'Bìa cứng KDP nhận từ 75 đến 550 trang.', hcColor:'Hệ số gáy bìa cứng cho giấy màu không có trên trang trợ giúp của KDP. Công cụ dùng hệ số của bìa mềm, nên hãy kiểm tra lại bằng Cover Calculator của KDP trước khi xuất file.',
   spineText:'Chữ trên gáy cần ít nhất 79 trang.', noSpineText:'Dưới 79 trang KDP không cho phép chữ trên gáy.',
-  hcNote:'Bìa cứng (case laminate): KDP chỉ có một vài khổ sách. Hãy chọn khổ của bạn theo danh sách của KDP.',
+  hcNote:'Bìa cứng (case laminate) có 5 khổ sách, in đen trắng trên giấy trắng hoặc giấy kem, hoặc màu cao cấp trên giấy trắng.',
   ctaH:'Cần thiết kế bìa đúng các số liệu này?', ctaP:'Mình thiết kế bìa mềm, bìa cứng và ebook đúng chuẩn in KDP. Gửi mình khổ sách và số trang nhé.', ctaA:'Đặt hàng trên Fiverr',
   howH:'Cách tính các con số',
   how:[
@@ -261,19 +264,27 @@ function fillStatic(){
   set('pages-hint','hintPages'); set('k-spine','spine'); set('k-w','fw'); set('k-h','fh'); set('th-part','part'); set('copy','copy');
   set('cta-h','ctaH'); set('cta-p','ctaP'); set('cta-a','ctaA'); set('how-h','howH'); set('copied','copied');
   $('how').innerHTML = t('how').map(x=>'<div>'+x+'</div>').join('');
-  $('foot').innerHTML = t('foot')+' '+t('sources')+': <a href="https://kdp.amazon.com/help/topic/G201953020" target="_blank" rel="noopener">KDP paperback cover</a>, <a href="https://kdp.amazon.com/help/topic/GDTKFJPNQCBTMRV6" target="_blank" rel="noopener">KDP hardcover cover</a>, <a href="https://kdp.amazon.com/en_US/cover-calculator" target="_blank" rel="noopener">KDP Cover Calculator</a>.';
-  const ps=$('paper'), cur=S.paper; ps.innerHTML='';
-  Object.keys(PAPER).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=t('p_'+k);ps.appendChild(o)});
-  ps.value=cur;
+  $('foot').innerHTML = t('foot')+' '+t('sources')+': <a href="https://kdp.amazon.com/help/topic/G201953020" target="_blank" rel="noopener">KDP paperback cover</a>, <a href="https://kdp.amazon.com/help/topic/GDTKFJPNQCBTMRV6" target="_blank" rel="noopener">KDP hardcover cover</a>, <a href="https://kdp.amazon.com/en_US/help/topic/GVBQ3CMEQW3W2VL6" target="_blank" rel="noopener">KDP trim sizes</a>, <a href="https://kdp.amazon.com/en_US/cover-calculator" target="_blank" rel="noopener">KDP Cover Calculator</a>.';
+  buildPaper();
   buildTrim();
   $('l-en').setAttribute('aria-pressed',S.lang==='en'); $('l-vi').setAttribute('aria-pressed',S.lang==='vi');
 }
+function buildPaper(){
+  const ps=$('paper'); ps.innerHTML='';
+  const keys = S.fmt==='hc' ? HC_PAPERS : Object.keys(PAPER);
+  if(keys.indexOf(S.paper)<0) S.paper='bw_white';
+  keys.forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=t('p_'+k);ps.appendChild(o)});
+  ps.value=S.paper;
+}
 function buildTrim(){
   const sel=$('trim'); sel.innerHTML='';
-  TRIMS.forEach(([w,h])=>{const o=document.createElement('option');o.value=w+'x'+h;o.textContent=w+' x '+h+' in  ('+(w*IN).toFixed(1)+' x '+(h*IN).toFixed(1)+' mm)';sel.appendChild(o)});
-  const c=document.createElement('option');c.value='custom';c.textContent=t('custom');sel.appendChild(c);
+  const list = S.fmt==='hc' ? HC_TRIMS : PB_TRIMS;
+  list.forEach(([w,h])=>{const o=document.createElement('option');o.value=w+'x'+h;o.textContent=w+' x '+h+' in  ('+(w*IN).toFixed(1)+' x '+(h*IN).toFixed(1)+' mm)';sel.appendChild(o)});
+  if(S.fmt==='pb'){const c=document.createElement('option');c.value='custom';c.textContent=t('custom');sel.appendChild(c);}
+  if(!Array.prototype.some.call(sel.options,o=>o.value===S.trim)) S.trim='6x9';
   sel.value=S.trim;
 }
+function setFmt(f){ S.fmt=f; buildPaper(); buildTrim(); readInputs(); render(); }
 function setBtns(){
   $('f-pb').setAttribute('aria-pressed',S.fmt==='pb'); $('f-hc').setAttribute('aria-pressed',S.fmt==='hc');
   $('u-in').setAttribute('aria-pressed',S.unit==='in'); $('u-mm').setAttribute('aria-pressed',S.unit==='mm');
@@ -357,7 +368,7 @@ function render(){
   if(S.fmt==='hc'){
     msgs.push(t('hcNote'));
     if(pages<75||pages>550) {msgs.push(t('hcRange')); }
-    if(S.paper==='std_color'||S.paper==='prem_color') msgs.push(t('hcColor'));
+    if(S.paper==='prem_color') msgs.push(t('hcColor'));
   }
   const r=calc();
   $('v-spine').textContent = S.unit==='in'? inch(r.spine) : mm(r.spine);
@@ -407,8 +418,8 @@ function syncCustom(){
   $('tw').step = $('th').step = S.unit==='in'?'0.01':'0.1';
 }
 
-$('f-pb').onclick=()=>{S.fmt='pb';render()};
-$('f-hc').onclick=()=>{S.fmt='hc';render()};
+$('f-pb').onclick=()=>setFmt('pb');
+$('f-hc').onclick=()=>setFmt('hc');
 $('u-in').onclick=()=>{S.unit='in';syncCustom();render()};
 $('u-mm').onclick=()=>{S.unit='mm';syncCustom();render()};
 $('l-en').onclick=()=>{S.lang='en';fillStatic();render()};

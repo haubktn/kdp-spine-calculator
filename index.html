@@ -1,143 +1,428 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Free KDP spine and cover size calculator for paperback and hardcover.">
-<title>KDP Spine Calculator</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>KDP Cover Size Calculator</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-/* Layout: one narrow column; inputs on top, result card with the wrap diagram under it, then notes. Navy and gold to match the cover posts. */
-:root{--bg:#f3f5f9;--panel:#ffffff;--ink:#14203a;--mute:#566380;--line:#d5dbe8;--accent:#a8620a;--accent-fg:#ffffff;--navy:#16213b;--spine:#e8a33d;--back:#cfd9ea;--front:#b5c6e0;--wrap:#e9d3a8;--ok:#17794a;--warn:#9a5b00;--head:"Space Grotesk","Segoe UI",sans-serif;--body:"Inter","Segoe UI",sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1526;--panel:#16203a;--ink:#eef1f8;--mute:#a3adc6;--line:#2b3753;--accent:#eaa33f;--accent-fg:#17120a;--navy:#0b1120;--spine:#eaa33f;--back:#2b4468;--front:#38567f;--wrap:#5a4a22;--ok:#5bd29a;--warn:#f0b86a;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0e1526;--panel:#16203a;--ink:#eef1f8;--mute:#a3adc6;--line:#2b3753;--accent:#eaa33f;--accent-fg:#17120a;--navy:#0b1120;--spine:#eaa33f;--back:#2b4468;--front:#38567f;--wrap:#5a4a22;--ok:#5bd29a;--warn:#f0b86a;color-scheme:dark}
+/* Layout: one prepress "spec sheet": inputs on the left, numbers and a to-scale cover layout on the right; stacks on phones. */
+:root{
+  --bg:#F2F4F2; --surface:#FFFFFF; --surface2:#E9EEEC; --ink:#13202A; --muted:#566471; --line:#D3DAD7;
+  --accent:#0E4A6B; --accent-ink:#FFFFFF; --reg:#C81E6A; --reg-tint:#F6DCE7; --ok:#1B7A4B; --warn:#9A5B00; --warn-bg:#FBEFD6;
+  --font-head:'Space Grotesk',system-ui,sans-serif; --font-body:'Inter',system-ui,sans-serif; --font-num:'IBM Plex Mono',ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0F161C; --surface:#16202A; --surface2:#1E2B37; --ink:#E5ECEF; --muted:#93A3AF; --line:#2B3A47;
+  --accent:#7CC0E2; --accent-ink:#0B1A24; --reg:#FF74A8; --reg-tint:#3A1F2E; --ok:#5CD08F; --warn:#F0B35A; --warn-bg:#33270F; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F161C; --surface:#16202A; --surface2:#1E2B37; --ink:#E5ECEF; --muted:#93A3AF; --line:#2B3A47;
+  --accent:#7CC0E2; --accent-ink:#0B1A24; --reg:#FF74A8; --reg-tint:#3A1F2E; --ok:#5CD08F; --warn:#F0B35A; --warn-bg:#33270F; color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
-.wrap{max-width:720px;margin:0 auto}
-h1{font:700 30px/1.15 var(--head);margin:0 0 6px;text-wrap:balance}
-.sub{color:var(--mute);margin:0 0 20px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;min-width:0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
-label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
-input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px}
-input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px}
-.big{border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
-.big small{display:block;color:var(--mute);font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:600}
-.big b{display:block;font:700 26px/1.2 var(--head);font-variant-numeric:tabular-nums;margin-top:4px;word-break:break-word}
-.big em{font-style:normal;color:var(--mute);font-size:13px}
-.big.key{border-color:var(--accent)}
-.diag{overflow-x:auto;margin:6px 0 12px}
-.diag svg{width:100%;height:auto;display:block}
-.msg{padding:10px 12px;border-radius:8px;border:1px solid var(--line);font-size:14px;margin-top:8px}
-.msg.ok{color:var(--ok)}.msg.warn{color:var(--warn)}
-button.cp{font:600 15px var(--body);background:var(--accent);color:var(--accent-fg);border:0;border-radius:8px;padding:11px 18px;cursor:pointer;min-height:44px}
-button.cp.done{background:var(--ok);color:#fff}
-.note{font-size:14px;color:var(--mute)}
-.note b{color:var(--ink)}
-table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{border:1px solid var(--line);padding:8px 10px;text-align:left}
-th{background:var(--bg)}
-.tw{overflow-x:auto}
-a{color:var(--accent);font-weight:600}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.5;
+  padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+h1{font-family:var(--font-head);font-size:clamp(1.5rem,4vw,2.1rem);line-height:1.1;margin:0 0 6px;text-wrap:balance;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0;max-width:60ch}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.seg button{font:inherit;font-size:13px;font-weight:500;padding:7px 12px;background:none;border:0;color:var(--muted);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--reg);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.field{display:flex;flex-direction:column;gap:6px}
+label,.lbl{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+input,select{font:inherit;font-family:var(--font-num);font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:9px 10px;width:100%;min-width:0}
+select{font-family:var(--font-body)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hint{font-size:12.5px;color:var(--muted);margin:0}
+.note{font-size:13px;border-radius:7px;padding:9px 11px;background:var(--warn-bg);color:var(--warn);margin:0}
+.note.ok{background:var(--surface2);color:var(--ink)}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:560px){.big{grid-template-columns:minmax(0,1fr)}}
+.stat{border-top:3px solid var(--accent);padding-top:8px;min-width:0}
+.stat.spine{border-color:var(--reg)}
+.stat .k{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.stat .v{font-family:var(--font-num);font-size:clamp(1.35rem,3.6vw,1.8rem);font-weight:500;line-height:1.2;white-space:nowrap}
+.stat .u{font-family:var(--font-num);font-size:13px;color:var(--muted)}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+td.n{font-family:var(--font-num);font-variant-numeric:tabular-nums}
+.diagram{overflow-x:auto}
+svg{display:block;width:100%;height:auto;min-width:420px}
+svg text{font-family:var(--font-num);font-size:11px;fill:var(--muted)}
+svg .t-main{fill:var(--ink);font-family:var(--font-body);font-size:12px;font-weight:600}
+.s-bleed{fill:var(--reg-tint);stroke:var(--reg);stroke-width:1;stroke-dasharray:4 3}
+.s-panel{fill:var(--surface2);stroke:var(--ink);stroke-width:1}
+.s-spine{fill:var(--accent);fill-opacity:.9}
+.s-hinge{fill:var(--reg);fill-opacity:.14}
+.s-bar{fill:none;stroke:var(--reg);stroke-width:1.2;stroke-dasharray:3 2}
+.dim{stroke:var(--muted);stroke-width:1;fill:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-2px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{font:inherit;font-weight:600;font-size:14px;padding:10px 16px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer;text-decoration:none;display:inline-block}
+.btn.ghost{background:none;color:var(--accent)}
+pre#fallback{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:10px;font-family:var(--font-num);font-size:12.5px;margin:0}
+.cta{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px}
+.cta p{margin:0;max-width:56ch}
+.cta strong{font-family:var(--font-head);font-size:1.05rem;display:block;margin-bottom:2px}
+details{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 18px}
+summary{cursor:pointer;font-weight:600}
+details .body{display:flex;flex-direction:column;gap:8px;margin-top:10px;color:var(--muted);font-size:13.5px}
+details code{font-family:var(--font-num);font-size:12.5px;color:var(--ink);background:var(--bg);padding:1px 5px;border-radius:4px}
+footer{font-size:12.5px;color:var(--muted)}
+footer a,details a{color:var(--accent)}
 </style>
-</head>
-<body>
+
 <div class="wrap">
-<h1>KDP Spine Calculator</h1>
-<p class="sub">Spine width and full cover size for KDP paperback and hardcover, from your trim size, page count and paper type.</p>
+  <header>
+    <div>
+      <h1 id="h1"></h1>
+      <p class="sub" id="sub"></p>
+    </div>
+    <div class="seg" role="group" aria-label="Language">
+      <button id="l-en" type="button" aria-pressed="true">EN</button>
+      <button id="l-vi" type="button" aria-pressed="false">VI</button>
+    </div>
+  </header>
 
-<div class="panel">
-<div class="grid">
-<div><label for="bd">Binding</label><select id="bd"><option value="p" selected>Paperback</option><option value="h">Hardcover</option></select></div>
-<div><label for="pre">Trim size</label><select id="pre">
-<option value="5,8">5 x 8 in</option><option value="5.25,8">5.25 x 8 in</option><option value="5.5,8.5">5.5 x 8.5 in</option><option value="6,9" selected>6 x 9 in</option><option value="7,10">7 x 10 in</option><option value="8,10">8 x 10 in</option><option value="8.5,11">8.5 x 11 in</option><option value="custom">Custom</option></select></div>
-<div><label for="tw">Trim width (in)</label><input id="tw" type="number" step="0.001" min="1" value="6" inputmode="decimal"></div>
-<div><label for="th">Trim height (in)</label><input id="th" type="number" step="0.001" min="1" value="9" inputmode="decimal"></div>
-<div><label for="pg">Page count</label><input id="pg" type="number" step="1" min="1" value="200" inputmode="numeric"></div>
-<div><label for="pp">Paper and ink</label><select id="pp"><option value="0.002252" selected>Black and white, white paper</option><option value="0.0025">Black and white, cream paper</option><option value="0.002347">Premium colour</option><option value="0.002252" id="stdc">Standard colour (paperback only)</option></select></div>
-</div>
+  <div class="grid">
+    <section class="panel" aria-labelledby="in-h">
+      <div class="lbl" id="in-h"></div>
+
+      <div class="field">
+        <span class="lbl" id="t-format"></span>
+        <div class="seg" role="group" aria-labelledby="t-format">
+          <button id="f-pb" type="button" aria-pressed="true"></button>
+          <button id="f-hc" type="button" aria-pressed="false"></button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="lbl" id="t-unit"></span>
+        <div class="seg" role="group" aria-labelledby="t-unit">
+          <button id="u-in" type="button" aria-pressed="true">inch</button>
+          <button id="u-mm" type="button" aria-pressed="false">mm</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="trim" id="t-trim"></label>
+        <select id="trim"></select>
+      </div>
+      <div class="row2" id="custom" hidden>
+        <div class="field"><label for="tw" id="t-w"></label><input id="tw" type="number" step="0.01" min="1" inputmode="decimal"></div>
+        <div class="field"><label for="th" id="t-h"></label><input id="th" type="number" step="0.01" min="1" inputmode="decimal"></div>
+      </div>
+
+      <div class="field">
+        <label for="pages" id="t-pages"></label>
+        <input id="pages" type="number" step="1" min="1" inputmode="numeric" value="200">
+        <p class="hint" id="pages-hint"></p>
+      </div>
+
+      <div class="field">
+        <label for="paper" id="t-paper"></label>
+        <select id="paper"></select>
+      </div>
+
+      <p class="note" id="msg" hidden></p>
+    </section>
+
+    <section class="panel" aria-live="polite">
+      <div class="big">
+        <div class="stat spine"><div class="k" id="k-spine"></div><div class="v" id="v-spine"></div><div class="u" id="u-spine"></div></div>
+        <div class="stat"><div class="k" id="k-w"></div><div class="v" id="v-w"></div><div class="u" id="u-w"></div></div>
+        <div class="stat"><div class="k" id="k-h"></div><div class="v" id="v-h"></div><div class="u" id="u-h"></div></div>
+      </div>
+
+      <div class="diagram"><svg id="svg" role="img" aria-label="Cover layout drawn to scale"></svg></div>
+      <div class="legend" id="legend"></div>
+
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th id="th-part"></th><th>inch</th><th>mm</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+
+      <div class="actions">
+        <button class="btn ghost" id="copy" type="button"></button>
+        <span class="hint" id="copied" hidden></span>
+      </div>
+      <pre id="fallback" hidden></pre>
+    </section>
+  </div>
+
+  <div class="cta">
+    <p><strong id="cta-h"></strong><span id="cta-p"></span></p>
+    <a class="btn" id="cta-a" href="https://www.fiverr.com/s/p3ljEWy" target="_blank" rel="noopener"></a>
+  </div>
+
+  <details>
+    <summary id="how-h"></summary>
+    <div class="body" id="how"></div>
+  </details>
+
+  <footer id="foot"></footer>
 </div>
 
-<div class="panel" aria-live="polite">
-<div class="res">
-<div class="big key"><small>Spine width</small><b id="sp"></b><em id="spm"></em></div>
-<div class="big key"><small id="wl">Full wrap size (W x H)</small><b id="wr"></b><em id="wrm"></em></div>
-<div class="big"><small>Back and front panel</small><b id="pn"></b><em id="pnn">each, trim width + 0.125 in bleed</em></div>
-<div class="big"><small id="stl">Spine text</small><b id="st"></b><em id="stn"></em></div>
-</div>
-<div class="diag"><svg id="dg" viewBox="0 0 700 230" role="img" aria-label="Wrap diagram: back, spine, front"></svg></div>
-<div id="msg"></div>
-<p><button class="cp" id="cpb" type="button">Copy result</button></p>
-</div>
-
-<div class="panel note" id="np">
-<p><b>How it is calculated</b></p>
-<div class="tw"><table id="tb"></table></div>
-<p id="tn1"></p>
-<p>These numbers can change. Amazon makes the final decision on approval, so check the result against the KDP cover calculator in your KDP account before you upload.</p>
-<p>Need the cover built to these numbers? <a href="https://www.fiverr.com/s/X0oNQ8k" target="_blank" rel="noopener">Order on Fiverr</a>.</p>
-</div>
-</div>
 <script>
-const $=id=>document.getElementById(id);
-const f3=n=>n.toFixed(3);
-const PRE={p:[['5,8','5 x 8 in'],['5.25,8','5.25 x 8 in'],['5.5,8.5','5.5 x 8.5 in'],['6,9','6 x 9 in'],['7,10','7 x 10 in'],['8,10','8 x 10 in'],['8.5,11','8.5 x 11 in']],
- h:[['5.5,8.5','5.5 x 8.5 in'],['6,9','6 x 9 in'],['6.14,9.21','6.14 x 9.21 in'],['7,10','7 x 10 in'],['8.25,11','8.25 x 11 in']]};
-const ROWS={p:[['Spine','page count x factor (white paper B&W 0.002252 in, cream paper B&W 0.0025 in, premium colour 0.002347 in, standard colour 0.002252 in)'],['Wrap width','Bleed + back + spine + front + bleed, which equals 2 x trim width + spine + 0.25 in'],['Wrap height','trim height + 0.25 in'],['Bleed','0.125 in on the top, bottom and outside edges'],['Safe area','text at least 0.125 in inside the trim'],['Spine text','from 79 pages, 0.0625 in margin on each side']],
- h:[['Wrap past the cover edge','15 mm (KDP lists 0.51 in on its hardcover page; 15 mm is about 0.59 in, so check the template)'],['Safe margin','0.635 in (16 mm) from the book edge'],['Spine hinge','0.4 in (10 mm) between the spine and the safe area on front and back'],['Headband','black and white, top and bottom, if the manuscript is over 120 pages'],['Page range','75 to 550 pages for all five trim sizes'],['Estimated total width','2 x 0.591 in wrap + 2 x (trim width + 0.197 in) + spine'],['Estimated total height','2 x 0.591 in wrap + trim height + 0.236 in'],['Estimated spine','page count x factor + 0.189 in']]};
-let mode='p';
-function fillPre(){const sel=$('pre');sel.innerHTML='';PRE[mode].forEach(([v,t],k)=>{const o=document.createElement('option');o.value=v;o.textContent=t;if(v==='6,9')o.selected=true;sel.appendChild(o)});if(mode==='p'){const o=document.createElement('option');o.value='custom';o.textContent='Custom';sel.appendChild(o)}
- const a=sel.value.split(',');if(a.length===2){$('tw').value=a[0];$('th').value=a[1]}
- $('tw').readOnly=mode==='h';$('th').readOnly=mode==='h';
- const sc=$('stdc');sc.hidden=mode==='h';sc.disabled=mode==='h';if(mode==='h'&&$('pp').value==='0.002252'&&$('pp').selectedOptions[0].id==='stdc')$('pp').value='0.002252';
- $('pg').min=mode==='h'?75:1;
- const t=$('tb');t.innerHTML='<tr><th>Item</th><th>Rule</th></tr>'+ROWS[mode].map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('');
- $('tn1').innerHTML=mode==='p'?'These are the factors and rules KDP publishes for paperback.':'<b>Hardcover total size is an estimate.</b> The KDP help pages give the wrap, margins and hinge above but not the total size, so the total, panel size and spine here use a formula from a third-party site (not KDP), and I assumed the paperback per-page factors for cream and colour paper. In the KDP cover calculator, choose Binding: Hardcover, then enter your interior type, paper type, trim size and page count to get the official numbers.';
-}
-function calc(){
-  const tw=parseFloat($('tw').value),th=parseFloat($('th').value),pg=parseInt($('pg').value,10),k=parseFloat($('pp').value);
-  const ok=tw>0&&th>0&&pg>0;
-  if(!ok){['sp','wr','pn','st'].forEach(i=>$(i).textContent='-');$('msg').innerHTML='<div class="msg warn">Enter a trim size and a page count above zero.</div>';return null}
-  let sp,ww,wh,pn,m='';
-  const H=mode==='h';
-  const W=0.591;
-  if(!H){sp=pg*k;ww=2*tw+sp+0.25;wh=th+0.25;pn=tw+0.125}
-  else{sp=pg*k+0.189;pn=tw+0.197;ww=2*W+2*pn+sp;wh=2*W+th+0.236}
-  $('sp').textContent=f3(sp)+' in'+(H?' (est.)':'');$('spm').textContent=(sp*25.4).toFixed(2)+' mm';
-  $('wl').textContent=H?'Estimated total size (W x H)':'Full wrap size (W x H)';
-  $('wr').textContent=f3(ww)+' x '+f3(wh)+' in';$('wrm').textContent=(ww*25.4).toFixed(1)+' x '+(wh*25.4).toFixed(1)+' mm';
-  $('pn').textContent=f3(pn)+' in';$('pnn').textContent=H?'each panel, trim width + 0.197 in (estimate)':'each, trim width + 0.125 in bleed';
-  $('stl').textContent=H?'Headband':'Spine text';
-  if(H){const hb=pg>120;$('st').textContent=hb?'Needed':'Not needed';$('stn').textContent=hb?'black and white, top and bottom (over 120 pages)':'120 pages or fewer'}
-  else{const t=pg>=79;$('st').textContent=t?'Allowed':'Not allowed';$('stn').textContent=t?'79+ pages for spine text, 0.0625 in margin each side':'under 79 pages, leave the spine blank'}
-  const x0=20,sc=660/ww,y=40,h=150;let d='';
-  if(!H){const pw=pn*sc,sw=Math.max(sp*sc,3);
-   d='<rect x="'+x0+'" y="'+y+'" width="'+pw+'" height="'+h+'" fill="var(--back)" stroke="var(--accent)" stroke-width="2"/><rect x="'+(x0+pw)+'" y="'+y+'" width="'+sw+'" height="'+h+'" fill="var(--spine)"/><rect x="'+(x0+pw+sw)+'" y="'+y+'" width="'+pw+'" height="'+h+'" fill="var(--front)" stroke="var(--accent)" stroke-width="2"/>'+
-   '<text x="'+(x0+pw/2)+'" y="'+(y+h/2+6)+'" text-anchor="middle" fill="var(--ink)" font-size="18" font-weight="700" font-family="Inter,sans-serif">Back</text><text x="'+(x0+pw+sw+pw/2)+'" y="'+(y+h/2+6)+'" text-anchor="middle" fill="var(--ink)" font-size="18" font-weight="700" font-family="Inter,sans-serif">Front</text><text x="'+(x0+pw+sw/2)+'" y="24" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="700" font-family="Inter,sans-serif">Spine '+f3(sp)+'</text>';
-  }else{const wp=W*sc,pw=pn*sc,sw=sp*sc;
-   d='<rect x="'+x0+'" y="'+y+'" width="'+(2*wp+2*pw+sw)+'" height="'+h+'" fill="var(--wrap)" stroke="var(--accent)" stroke-width="2"/><rect x="'+(x0+wp)+'" y="'+(y+wp)+'" width="'+pw+'" height="'+(h-2*wp)+'" fill="var(--back)"/><rect x="'+(x0+wp+pw)+'" y="'+(y+wp)+'" width="'+sw+'" height="'+(h-2*wp)+'" fill="var(--spine)"/><rect x="'+(x0+wp+pw+sw)+'" y="'+(y+wp)+'" width="'+pw+'" height="'+(h-2*wp)+'" fill="var(--front)"/>'+
-   '<text x="'+(x0+wp+pw/2)+'" y="'+(y+h/2+6)+'" text-anchor="middle" fill="var(--ink)" font-size="18" font-weight="700" font-family="Inter,sans-serif">Back</text><text x="'+(x0+wp+pw+sw+pw/2)+'" y="'+(y+h/2+6)+'" text-anchor="middle" fill="var(--ink)" font-size="18" font-weight="700" font-family="Inter,sans-serif">Front</text><text x="'+(x0+wp+pw+sw/2)+'" y="24" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="700" font-family="Inter,sans-serif">Spine '+f3(sp)+'</text>';}
-  d+='<text x="350" y="218" text-anchor="middle" fill="var(--mute)" font-size="15" font-family="Inter,sans-serif">Total width '+f3(ww)+' in, height '+f3(wh)+' in'+(H?' (estimate, not to exact scale)':'')+'</text>';
-  $('dg').innerHTML=d;
-  if(H){if(pg<75||pg>550)m+='<div class="msg warn">KDP hardcover allows 75 to 550 pages for this trim size.</div>';m+='<div class="msg warn">Hardcover size is an estimate. Confirm it in the KDP cover calculator before you upload.</div>'}
-  else{if(pg<79)m+='<div class="msg warn">Under 79 pages, the spine can not carry text.</div>';else m+='<div class="msg ok">Spine text is possible. Keep 0.0625 in of margin on each side of the spine.</div>'}
-  $('msg').innerHTML=m;
-  return {sp,ww,wh,pn,pg,tw,th,H};
-}
-$('bd').onchange=()=>{mode=$('bd').value;fillPre();calc()};
-$('pre').onchange=()=>{const v=$('pre').value;if(v!=='custom'){const a=v.split(',');$('tw').value=a[0];$('th').value=a[1]}calc()};
-['tw','th'].forEach(i=>$(i).addEventListener('input',()=>{if(mode==='p')$('pre').value='custom';calc()}));
-['pg','pp'].forEach(i=>{$(i).addEventListener('input',calc);$(i).addEventListener('change',calc)});
-$('cpb').onclick=()=>{
-  const r=calc();if(!r)return;
-  const txt=(r.H?'Hardcover (estimate)':'Paperback')+', trim '+r.tw+' x '+r.th+' in, '+r.pg+' pages\nSpine: '+f3(r.sp)+' in\n'+(r.H?'Total cover size: ':'Wrap: ')+f3(r.ww)+' x '+f3(r.wh)+' in'+(r.H?'\nConfirm in the KDP cover calculator before upload.':' (back and front panel '+f3(r.pn)+' in each, with 0.125 in bleed)');
-  const b=$('cpb'),ok=()=>{b.textContent='Copied';b.classList.add('done');setTimeout(()=>{b.textContent='Copy result';b.classList.remove('done')},1400)};
-  const bad=()=>{b.textContent='Copy not available';setTimeout(()=>b.textContent='Copy result',1800)};
-  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok).catch(bad);else bad();
+const IN = 25.4;
+const PAPER = {
+  bw_white:{f:0.002252}, bw_cream:{f:0.0025}, std_color:{f:0.002252}, prem_color:{f:0.002347}
 };
-fillPre();calc();
+const HC = {extra:4.8/IN, wrap:15/IN, hinge:10/IN, hAdd:6/IN};
+const PB_BLEED = 0.125;
+const TRIMS = [[5,8],[5.06,7.81],[5.25,8],[5.5,8.5],[6,9],[6.14,9.21],[7,10],[7.5,9.25],[8,10],[8.25,11],[8.5,8.5],[8.5,11]];
+
+const T = {
+ en:{
+  h1:'KDP cover size calculator', sub:'Enter trim size, page count and paper. Get the spine width and the full wrap cover size for Amazon KDP paperback and hardcover.',
+  inputs:'Book details', format:'Format', pb:'Paperback', hc:'Hardcover', unit:'Units', trim:'Trim size', custom:'Custom size', w:'Width', h:'Height',
+  pages:'Page count', paper:'Paper and ink',
+  p_bw_white:'Black & white, white paper', p_bw_cream:'Black & white, cream paper', p_std_color:'Standard color, white paper', p_prem_color:'Premium color, white paper',
+  spine:'Spine width', fw:'Full cover width', fh:'Full cover height', part:'Part',
+  r_trim:'Trim size (one panel)', r_spine:'Spine', r_bleed:'Bleed (each outer edge)', r_wrap:'Wrap (each side)', r_hinge:'Hinge zone (each side of spine)', r_w:'Full cover width', r_h:'Full cover height', r_px:'Pixels at 300 DPI',
+  lg_bleed:'Bleed: art runs to here, gets trimmed', lg_wrap:'Wrap: folds around the board', lg_hinge:'Hinge zone: keep text and barcode out', lg_spine:'Spine', lg_bar:'Barcode, 2 x 1.2 in',
+  back:'Back', front:'Front', spineLbl:'Spine',
+  copy:'Copy these numbers', copied:'Copied.', copyFail:'Copy is blocked here. Select the text below.',
+  hintPages:'Counts every page of the interior, including blanks.',
+  needPages:'Enter a page count to see the result.',
+  hcRange:'KDP hardcover accepts 75 to 550 pages.', hcColor:'Hardcover spine factors for color paper are not printed on KDP\'s help page. This uses the paperback factor, so check the KDP Cover Calculator before you export.',
+  spineText:'Spine text needs at least 79 pages.', noSpineText:'Below 79 pages KDP does not allow spine text.',
+  hcNote:'Hardcover (case laminate): KDP offers only a few trim sizes. Pick yours from KDP\'s list.',
+  ctaH:'Need a cover made to these numbers?', ctaP:'I design paperback, hardcover and ebook covers to KDP print specs. Send me your trim size and page count.', ctaA:'Order on Fiverr',
+  howH:'How the numbers are calculated',
+  how:[
+   'Paperback spine = page count x factor. White paper, black & white or standard color: 0.002252 in. Cream paper: 0.0025 in. Premium color: 0.002347 in. (KDP paperback cover page.)',
+   'Paperback full width = bleed + back + spine + front + bleed. Full height = bleed + trim height + bleed. Bleed is 0.125 in (3.2 mm) on the top, bottom and outside edges. (KDP paperback cover page.)',
+   'Hardcover spine = page count x factor + 4.8 mm (0.189 in). Width = 2 x trim width + spine + 10 mm hinge + 2 x 15 mm wrap. Height = trim height + 6 mm + 2 x 15 mm wrap.',
+   'The hardcover constants (4.8 mm, 6 mm) are not printed on KDP\'s help page. They reproduce published KDP calculator results: 6 x 9 in, 200 pages, white paper = 14.214 x 10.417 in, spine 0.639 in.',
+   'KDP\'s help page lists 15 mm for the wrap and a 10 mm hinge space between spine and safe area, and asks for 300 DPI files.'],
+  foot:'This tool applies KDP\'s published factors for planning. KDP\'s own Cover Calculator and Template Generator give the final template, so confirm there before you upload.',
+  sources:'Sources'
+ },
+ vi:{
+  h1:'Máy tính kích thước bìa KDP', sub:'Nhập khổ sách (trim), số trang và loại giấy. Nhận ngay độ dày gáy và kích thước bìa trải cho sách bìa mềm và bìa cứng trên Amazon KDP.',
+  inputs:'Thông tin sách', format:'Loại bìa', pb:'Bìa mềm', hc:'Bìa cứng', unit:'Đơn vị', trim:'Khổ sách (trim)', custom:'Khổ tùy chỉnh', w:'Rộng', h:'Cao',
+  pages:'Số trang', paper:'Giấy và loại in',
+  p_bw_white:'Đen trắng, giấy trắng', p_bw_cream:'Đen trắng, giấy kem', p_std_color:'Màu tiêu chuẩn, giấy trắng', p_prem_color:'Màu cao cấp, giấy trắng',
+  spine:'Độ dày gáy', fw:'Chiều rộng bìa trải', fh:'Chiều cao bìa trải', part:'Phần',
+  r_trim:'Khổ sách (một mặt bìa)', r_spine:'Gáy', r_bleed:'Bleed (mỗi cạnh ngoài)', r_wrap:'Phần gập (mỗi bên)', r_hinge:'Vùng hinge (mỗi bên gáy)', r_w:'Chiều rộng bìa trải', r_h:'Chiều cao bìa trải', r_px:'Số pixel ở 300 DPI',
+  lg_bleed:'Bleed: hình tràn tới đây, sẽ bị cắt', lg_wrap:'Phần gập: gập ôm quanh ván bìa', lg_hinge:'Vùng hinge: không đặt chữ và mã vạch', lg_spine:'Gáy', lg_bar:'Mã vạch 2 x 1,2 inch',
+  back:'Bìa sau', front:'Bìa trước', spineLbl:'Gáy',
+  copy:'Sao chép số liệu', copied:'Đã sao chép.', copyFail:'Trình duyệt chặn sao chép. Hãy bôi đen đoạn bên dưới.',
+  hintPages:'Tính tất cả các trang ruột, kể cả trang trắng.',
+  needPages:'Nhập số trang để xem kết quả.',
+  hcRange:'Bìa cứng KDP nhận từ 75 đến 550 trang.', hcColor:'Hệ số gáy bìa cứng cho giấy màu không có trên trang trợ giúp của KDP. Công cụ dùng hệ số của bìa mềm, nên hãy kiểm tra lại bằng Cover Calculator của KDP trước khi xuất file.',
+  spineText:'Chữ trên gáy cần ít nhất 79 trang.', noSpineText:'Dưới 79 trang KDP không cho phép chữ trên gáy.',
+  hcNote:'Bìa cứng (case laminate): KDP chỉ có một vài khổ sách. Hãy chọn khổ của bạn theo danh sách của KDP.',
+  ctaH:'Cần thiết kế bìa đúng các số liệu này?', ctaP:'Mình thiết kế bìa mềm, bìa cứng và ebook đúng chuẩn in KDP. Gửi mình khổ sách và số trang nhé.', ctaA:'Đặt hàng trên Fiverr',
+  howH:'Cách tính các con số',
+  how:[
+   'Gáy bìa mềm = số trang x hệ số. Giấy trắng đen trắng hoặc màu tiêu chuẩn: 0,002252 inch. Giấy kem: 0,0025 inch. Màu cao cấp: 0,002347 inch. (Trang bìa mềm của KDP.)',
+   'Rộng bìa trải mềm = bleed + bìa sau + gáy + bìa trước + bleed. Cao = bleed + chiều cao trim + bleed. Bleed là 0,125 inch (3,2 mm) ở cạnh trên, dưới và cạnh ngoài. (Trang bìa mềm của KDP.)',
+   'Gáy bìa cứng = số trang x hệ số + 4,8 mm (0,189 inch). Rộng = 2 x rộng trim + gáy + hinge 10 mm + 2 x 15 mm phần gập. Cao = cao trim + 6 mm + 2 x 15 mm phần gập.',
+   'Các hằng số bìa cứng (4,8 mm và 6 mm) không được in trên trang trợ giúp của KDP. Chúng khớp với kết quả đã công bố của công cụ KDP: 6 x 9 inch, 200 trang, giấy trắng = 14,214 x 10,417 inch, gáy 0,639 inch.',
+   'Trang trợ giúp của KDP nêu phần gập 15 mm, khoảng hinge 10 mm giữa gáy và vùng an toàn, và yêu cầu file 300 DPI.'],
+  foot:'Công cụ áp dụng các hệ số KDP đã công bố để bạn lên kế hoạch. Cover Calculator và Template Generator của KDP cho ra mẫu cuối cùng, hãy đối chiếu tại đó trước khi tải lên.',
+  sources:'Nguồn'
+ }
+};
+
+const S = {lang:'en', fmt:'pb', unit:'in', trim:'6x9', tw:6, th:9, pages:200, paper:'bw_white'};
+const $ = id => document.getElementById(id);
+const t = k => T[S.lang][k];
+
+function calc(){
+  const f = PAPER[S.paper].f, p = S.pages, tw = S.tw, th = S.th;
+  if(S.fmt==='pb'){
+    const spine = p*f;
+    return {spine, W:2*PB_BLEED+2*tw+spine, H:th+2*PB_BLEED};
+  }
+  const spine = p*f + HC.extra;
+  return {spine, W:2*tw+spine+HC.hinge+2*HC.wrap, H:th+HC.hAdd+2*HC.wrap};
+}
+const inch = n => n.toFixed(3);
+const mm = n => (n*IN).toFixed(1);
+const dual = n => S.unit==='in' ? inch(n)+' in' : mm(n)+' mm';
+const alt = n => S.unit==='in' ? mm(n)+' mm' : inch(n)+' in';
+
+function fillStatic(){
+  document.documentElement.lang = S.lang;
+  const set=(id,k)=>{$(id).textContent=t(k)};
+  set('h1','h1'); set('sub','sub'); set('in-h','inputs'); set('t-format','format'); set('f-pb','pb'); set('f-hc','hc');
+  set('t-unit','unit'); set('t-trim','trim'); set('t-w','w'); set('t-h','h'); set('t-pages','pages'); set('t-paper','paper');
+  set('pages-hint','hintPages'); set('k-spine','spine'); set('k-w','fw'); set('k-h','fh'); set('th-part','part'); set('copy','copy');
+  set('cta-h','ctaH'); set('cta-p','ctaP'); set('cta-a','ctaA'); set('how-h','howH'); set('copied','copied');
+  $('how').innerHTML = t('how').map(x=>'<div>'+x+'</div>').join('');
+  $('foot').innerHTML = t('foot')+' '+t('sources')+': <a href="https://kdp.amazon.com/help/topic/G201953020" target="_blank" rel="noopener">KDP paperback cover</a>, <a href="https://kdp.amazon.com/help/topic/GDTKFJPNQCBTMRV6" target="_blank" rel="noopener">KDP hardcover cover</a>, <a href="https://kdp.amazon.com/en_US/cover-calculator" target="_blank" rel="noopener">KDP Cover Calculator</a>.';
+  const ps=$('paper'), cur=S.paper; ps.innerHTML='';
+  Object.keys(PAPER).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=t('p_'+k);ps.appendChild(o)});
+  ps.value=cur;
+  buildTrim();
+  $('l-en').setAttribute('aria-pressed',S.lang==='en'); $('l-vi').setAttribute('aria-pressed',S.lang==='vi');
+}
+function buildTrim(){
+  const sel=$('trim'); sel.innerHTML='';
+  TRIMS.forEach(([w,h])=>{const o=document.createElement('option');o.value=w+'x'+h;o.textContent=w+' x '+h+' in  ('+(w*IN).toFixed(1)+' x '+(h*IN).toFixed(1)+' mm)';sel.appendChild(o)});
+  const c=document.createElement('option');c.value='custom';c.textContent=t('custom');sel.appendChild(c);
+  sel.value=S.trim;
+}
+function setBtns(){
+  $('f-pb').setAttribute('aria-pressed',S.fmt==='pb'); $('f-hc').setAttribute('aria-pressed',S.fmt==='hc');
+  $('u-in').setAttribute('aria-pressed',S.unit==='in'); $('u-mm').setAttribute('aria-pressed',S.unit==='mm');
+  $('custom').hidden = S.trim!=='custom';
+}
+
+function row(label, a, b){ return '<tr><td>'+label+'</td><td class="n">'+a+'</td><td class="n">'+b+'</td></tr>'; }
+
+function drawSvg(r){
+  const padL=34, padT=34, padB=44, padR=48;
+  const sc = 520 / r.W;
+  const W = r.W*sc, H = r.H*sc;
+  const vw = W+padL+padR, vh = H+padT+padB;
+  const x0=padL, y0=padT;
+  let g='';
+  const X = n => x0+n*sc, Y = n => y0+n*sc;
+  const rect=(cls,x,y,w,h)=>'<rect class="'+cls+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"/>';
+  let spineX, spineW=r.spine*sc, backX, backW, frontX, frontW, trimTop;
+  const tw=S.tw;
+  if(S.fmt==='pb'){
+    const b=PB_BLEED;
+    g+=rect('s-bleed',x0,y0,W,H);
+    backX=X(b); backW=tw*sc; trimTop=Y(b);
+    g+=rect('s-panel',backX,trimTop,backW,S.th*sc);
+    spineX=X(b+tw); g+=rect('s-spine',spineX,trimTop,spineW,S.th*sc);
+    frontX=spineX+spineW; frontW=backW;
+    g+=rect('s-panel',frontX,trimTop,frontW,S.th*sc);
+  }else{
+    const wr=HC.wrap;
+    g+=rect('s-bleed',x0,y0,W,H);
+    const panelW = tw+HC.hinge/2;
+    backX=X(wr); backW=panelW*sc; trimTop=Y(wr);
+    const ph=(S.th+HC.hAdd)*sc;
+    g+=rect('s-panel',backX,trimTop,backW,ph);
+    spineX=backX+backW; g+=rect('s-spine',spineX,trimTop,spineW,ph);
+    frontX=spineX+spineW; frontW=backW;
+    g+=rect('s-panel',frontX,trimTop,frontW,ph);
+    const hz=(HC.hinge)*sc;
+    g+=rect('s-hinge',spineX-hz,trimTop,hz,ph);
+    g+=rect('s-hinge',spineX+spineW,trimTop,hz,ph);
+    // barcode 2 x 1.2 in, lower right of back cover: >=0.25 in from hinge, >=0.76 in from bottom edge
+    const bx=spineX-hz-0.25*sc-2*sc, by=y0+H-0.76*sc-1.2*sc;
+    if(bx>backX) g+='<rect class="s-bar" x="'+bx+'" y="'+by+'" width="'+(2*sc)+'" height="'+(1.2*sc)+'"/>';
+  }
+  const midY = y0+H/2;
+  g+='<text class="t-main" text-anchor="middle" x="'+(backX+backW/2)+'" y="'+midY+'">'+t('back')+'</text>';
+  g+='<text class="t-main" text-anchor="middle" x="'+(frontX+frontW/2)+'" y="'+midY+'">'+t('front')+'</text>';
+  // spine leader above
+  const sx=spineX+spineW/2;
+  g+='<line class="dim" x1="'+sx+'" y1="'+(y0-4)+'" x2="'+sx+'" y2="'+(y0-18)+'"/>';
+  g+='<text text-anchor="middle" x="'+sx+'" y="'+(y0-22)+'" style="fill:var(--reg);font-weight:500">'+t('spineLbl')+' '+dual(r.spine)+'</text>';
+  // width dimension below
+  const dy=y0+H+16;
+  g+='<line class="dim" x1="'+x0+'" y1="'+dy+'" x2="'+(x0+W)+'" y2="'+dy+'"/><line class="dim" x1="'+x0+'" y1="'+(dy-4)+'" x2="'+x0+'" y2="'+(dy+4)+'"/><line class="dim" x1="'+(x0+W)+'" y1="'+(dy-4)+'" x2="'+(x0+W)+'" y2="'+(dy+4)+'"/>';
+  g+='<text text-anchor="middle" x="'+(x0+W/2)+'" y="'+(dy+16)+'">'+dual(r.W)+'</text>';
+  // height dimension right
+  const dx=x0+W+14;
+  g+='<line class="dim" x1="'+dx+'" y1="'+y0+'" x2="'+dx+'" y2="'+(y0+H)+'"/><line class="dim" x1="'+(dx-4)+'" y1="'+y0+'" x2="'+(dx+4)+'" y2="'+y0+'"/><line class="dim" x1="'+(dx-4)+'" y1="'+(y0+H)+'" x2="'+(dx+4)+'" y2="'+(y0+H)+'"/>';
+  g+='<text text-anchor="middle" transform="translate('+(dx+13)+' '+midY+') rotate(90)">'+dual(r.H)+'</text>';
+  const svg=$('svg'); svg.setAttribute('viewBox','0 0 '+vw+' '+vh); svg.innerHTML=g;
+}
+
+function legend(){
+  const sw=(c,b)=>'<span><i style="background:'+c+(b?';border:1px dashed var(--reg)':'')+'"></i>';
+  let h = S.fmt==='pb'
+    ? sw('var(--reg-tint)',1)+t('lg_bleed')+'</span>'
+    : sw('var(--reg-tint)',1)+t('lg_wrap')+'</span>'+sw('var(--reg)')+t('lg_hinge')+'</span>'+'<span><i style="background:none;border:1px dashed var(--reg)"></i>'+t('lg_bar')+'</span>';
+  h += sw('var(--accent)')+t('lg_spine')+'</span>';
+  $('legend').innerHTML=h;
+}
+
+function render(){
+  setBtns();
+  const msgs=[]; let good=true;
+  const pages=S.pages;
+  if(!(pages>0) || !(S.tw>0) || !(S.th>0)){
+    ['v-spine','v-w','v-h'].forEach(i=>$(i).textContent='-'); ['u-spine','u-w','u-h'].forEach(i=>$(i).textContent='');
+    $('rows').innerHTML=''; $('svg').innerHTML=''; $('legend').innerHTML='';
+    $('msg').hidden=false; $('msg').className='note'; $('msg').textContent=t('needPages'); return;
+  }
+  if(S.fmt==='hc'){
+    msgs.push(t('hcNote'));
+    if(pages<75||pages>550) {msgs.push(t('hcRange')); }
+    if(S.paper==='std_color'||S.paper==='prem_color') msgs.push(t('hcColor'));
+  }
+  const r=calc();
+  $('v-spine').textContent = S.unit==='in'? inch(r.spine) : mm(r.spine);
+  $('u-spine').textContent = (S.unit==='in'?'in  ·  ':'mm  ·  ')+alt(r.spine);
+  $('v-w').textContent = S.unit==='in'? inch(r.W) : mm(r.W);
+  $('u-w').textContent = (S.unit==='in'?'in  ·  ':'mm  ·  ')+alt(r.W);
+  $('v-h').textContent = S.unit==='in'? inch(r.H) : mm(r.H);
+  $('u-h').textContent = (S.unit==='in'?'in  ·  ':'mm  ·  ')+alt(r.H);
+  if(S.fmt==='pb') msgs.push(pages>=79 ? t('spineText') : t('noSpineText'));
+  const m=$('msg');
+  if(msgs.length){m.hidden=false; m.className='note'+(S.fmt==='pb'&&msgs.length===1&&pages>=79?' ok':''); m.innerHTML=msgs.join('<br>');} else m.hidden=true;
+
+  let rows=row(t('r_trim'), S.tw.toFixed(3)+' x '+S.th.toFixed(3), (S.tw*IN).toFixed(1)+' x '+(S.th*IN).toFixed(1));
+  rows+=row(t('r_spine'), inch(r.spine), mm(r.spine));
+  if(S.fmt==='pb') rows+=row(t('r_bleed'), inch(PB_BLEED), mm(PB_BLEED));
+  else { rows+=row(t('r_wrap'), inch(HC.wrap), mm(HC.wrap)); rows+=row(t('r_hinge'), inch(HC.hinge), mm(HC.hinge)); }
+  rows+=row(t('r_w'), inch(r.W), mm(r.W));
+  rows+=row(t('r_h'), inch(r.H), mm(r.H));
+  rows+=row(t('r_px'), Math.round(r.W*300)+' x '+Math.round(r.H*300), 'px');
+  $('rows').innerHTML=rows;
+  drawSvg(r); legend();
+  S.out=r;
+}
+
+function summary(){
+  const r=S.out; if(!r) return '';
+  const L=S.lang==='en'
+   ? ['KDP '+(S.fmt==='pb'?'paperback':'hardcover')+' cover','Trim: '+S.tw+' x '+S.th+' in','Pages: '+S.pages,'Paper: '+t('p_'+S.paper),'Spine: '+inch(r.spine)+' in ('+mm(r.spine)+' mm)','Full cover: '+inch(r.W)+' x '+inch(r.H)+' in ('+mm(r.W)+' x '+mm(r.H)+' mm)','At 300 DPI: '+Math.round(r.W*300)+' x '+Math.round(r.H*300)+' px']
+   : ['Bìa '+(S.fmt==='pb'?'mềm':'cứng')+' KDP','Khổ sách: '+S.tw+' x '+S.th+' inch','Số trang: '+S.pages,'Giấy: '+t('p_'+S.paper),'Gáy: '+inch(r.spine)+' inch ('+mm(r.spine)+' mm)','Bìa trải: '+inch(r.W)+' x '+inch(r.H)+' inch ('+mm(r.W)+' x '+mm(r.H)+' mm)','300 DPI: '+Math.round(r.W*300)+' x '+Math.round(r.H*300)+' px'];
+  return L.join('\n');
+}
+
+function readInputs(){
+  S.pages = parseInt($('pages').value,10);
+  S.paper = $('paper').value;
+  S.trim = $('trim').value;
+  if(S.trim==='custom'){
+    const k = S.unit==='in'?1:1/IN;
+    S.tw = parseFloat($('tw').value)*k; S.th = parseFloat($('th').value)*k;
+  } else {
+    const [w,h]=S.trim.split('x').map(Number); S.tw=w; S.th=h;
+  }
+}
+function syncCustom(){
+  const k = S.unit==='in'?1:IN;
+  $('tw').value = +(S.tw*k).toFixed(S.unit==='in'?3:1); $('th').value = +(S.th*k).toFixed(S.unit==='in'?3:1);
+  $('tw').step = $('th').step = S.unit==='in'?'0.01':'0.1';
+}
+
+$('f-pb').onclick=()=>{S.fmt='pb';render()};
+$('f-hc').onclick=()=>{S.fmt='hc';render()};
+$('u-in').onclick=()=>{S.unit='in';syncCustom();render()};
+$('u-mm').onclick=()=>{S.unit='mm';syncCustom();render()};
+$('l-en').onclick=()=>{S.lang='en';fillStatic();render()};
+$('l-vi').onclick=()=>{S.lang='vi';fillStatic();render()};
+['pages','paper','tw','th'].forEach(id=>$(id).addEventListener('input',()=>{readInputs();render()}));
+$('trim').addEventListener('change',()=>{ if($('trim').value==='custom') syncCustom(); readInputs(); render(); });
+$('copy').onclick=async()=>{
+  const txt=summary(), fb=$('fallback'), ok=$('copied');
+  try{ await navigator.clipboard.writeText(txt); fb.hidden=true; ok.textContent=t('copied'); ok.hidden=false; setTimeout(()=>{ok.hidden=true},2000); }
+  catch(e){ fb.textContent=txt; fb.hidden=false; ok.textContent=t('copyFail'); ok.hidden=false;
+    const rg=document.createRange(); rg.selectNodeContents(fb); const s=getSelection(); s.removeAllRanges(); s.addRange(rg); }
+};
+
+fillStatic(); syncCustom(); readInputs(); render();
 </script>
 
-</body>
-</html>
+</body></html>

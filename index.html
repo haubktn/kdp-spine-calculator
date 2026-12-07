@@ -174,7 +174,7 @@ footer a,details a{color:var(--accent)}
 <script>
 const IN = 25.4;
 const PAPER = {
-  bw_white:{f:0.002252}, bw_cream:{f:0.0025}, std_color:{f:0.002252}, prem_color:{f:0.002347}
+  bw_white:{f:0.002252}, bw_cream:{f:0.0025}, groundwood:{f:0.00235}, std_color:{f:0.002252}, prem_color:{f:0.002347}
 };
 const HC = {extra:4.8/IN, wrap:15/IN, hinge:10/IN, hAdd:6/IN};
 const PB_BLEED = 0.125;
@@ -188,7 +188,7 @@ const T = {
   h1:'KDP cover size calculator', sub:'Enter trim size, page count and paper. Get the spine width and the full wrap cover size for Amazon KDP paperback and hardcover.',
   inputs:'Book details', format:'Format', pb:'Paperback', hc:'Hardcover', unit:'Units', trim:'Trim size', custom:'Custom size', w:'Width', h:'Height',
   pages:'Page count', paper:'Paper and ink',
-  p_bw_white:'Black & white, white paper', p_bw_cream:'Black & white, cream paper', p_std_color:'Standard color, white paper', p_prem_color:'Premium color, white paper',
+  p_bw_white:'Black & white, white paper', p_bw_cream:'Black & white, cream paper', p_groundwood:'Black & white, groundwood paper (paperback only)', p_std_color:'Standard color, white paper', p_prem_color:'Premium color, white paper',
   spine:'Spine width', fw:'Full cover width', fh:'Full cover height', part:'Part',
   r_trim:'Trim size (one panel)', r_spine:'Spine', r_bleed:'Bleed (each outer edge)', r_wrap:'Wrap (each side)', r_hinge:'Hinge zone (each side of spine)', r_w:'Full cover width', r_h:'Full cover height', r_px:'Pixels at 300 DPI',
   lg_bleed:'Bleed: art runs to here, gets trimmed', lg_wrap:'Wrap: folds around the board', lg_hinge:'Hinge zone: keep text and barcode out', lg_spine:'Spine', lg_bar:'Barcode, 2 x 1.2 in',
@@ -202,7 +202,7 @@ const T = {
   ctaH:'Need a cover made to these numbers?', ctaP:'I design paperback, hardcover and ebook covers to KDP print specs. Send me your trim size and page count.', ctaA:'Order on Fiverr',
   howH:'How the numbers are calculated',
   how:[
-   'Paperback spine = page count x factor. White paper, black & white or standard color: 0.002252 in. Cream paper: 0.0025 in. Premium color: 0.002347 in. (KDP paperback cover page.)',
+   'Paperback spine = page count x factor. White paper, black & white or standard color: 0.002252 in. Cream paper: 0.0025 in. Groundwood paper: 0.00235 in. Premium color: 0.002347 in. (KDP paperback cover page and Paperback Submission Guidelines.)',
    'Paperback full width = bleed + back + spine + front + bleed. Full height = bleed + trim height + bleed. Bleed is 0.125 in (3.2 mm) on the top, bottom and outside edges. (KDP paperback cover page.)',
    'Hardcover spine = page count x factor + 4.8 mm (0.189 in). Width = 2 x trim width + spine + 10 mm hinge + 2 x 15 mm wrap. Height = trim height + 6 mm + 2 x 15 mm wrap.',
    'The hardcover constants (4.8 mm, 6 mm) are not printed on KDP\'s help page. They reproduce published KDP calculator results: 6 x 9 in, 200 pages, white paper = 14.214 x 10.417 in, spine 0.639 in.',
@@ -214,7 +214,7 @@ const T = {
   h1:'Máy tính kích thước bìa KDP', sub:'Nhập khổ sách (trim), số trang và loại giấy. Nhận ngay độ dày gáy và kích thước bìa trải cho sách bìa mềm và bìa cứng trên Amazon KDP.',
   inputs:'Thông tin sách', format:'Loại bìa', pb:'Bìa mềm', hc:'Bìa cứng', unit:'Đơn vị', trim:'Khổ sách (trim)', custom:'Khổ tùy chỉnh', w:'Rộng', h:'Cao',
   pages:'Số trang', paper:'Giấy và loại in',
-  p_bw_white:'Đen trắng, giấy trắng', p_bw_cream:'Đen trắng, giấy kem', p_std_color:'Màu tiêu chuẩn, giấy trắng', p_prem_color:'Màu cao cấp, giấy trắng',
+  p_bw_white:'Đen trắng, giấy trắng', p_bw_cream:'Đen trắng, giấy kem', p_groundwood:'Đen trắng, giấy groundwood (chỉ bìa mềm)', p_std_color:'Màu tiêu chuẩn, giấy trắng', p_prem_color:'Màu cao cấp, giấy trắng',
   spine:'Độ dày gáy', fw:'Chiều rộng bìa trải', fh:'Chiều cao bìa trải', part:'Phần',
   r_trim:'Khổ sách (một mặt bìa)', r_spine:'Gáy', r_bleed:'Bleed (mỗi cạnh ngoài)', r_wrap:'Phần gập (mỗi bên)', r_hinge:'Vùng hinge (mỗi bên gáy)', r_w:'Chiều rộng bìa trải', r_h:'Chiều cao bìa trải', r_px:'Số pixel ở 300 DPI',
   lg_bleed:'Bleed: hình tràn tới đây, sẽ bị cắt', lg_wrap:'Phần gập: gập ôm quanh ván bìa', lg_hinge:'Vùng hinge: không đặt chữ và mã vạch', lg_spine:'Gáy', lg_bar:'Mã vạch 2 x 1,2 inch',
@@ -228,7 +228,7 @@ const T = {
   ctaH:'Cần thiết kế bìa đúng các số liệu này?', ctaP:'Mình thiết kế bìa mềm, bìa cứng và ebook đúng chuẩn in KDP. Gửi mình khổ sách và số trang nhé.', ctaA:'Đặt hàng trên Fiverr',
   howH:'Cách tính các con số',
   how:[
-   'Gáy bìa mềm = số trang x hệ số. Giấy trắng đen trắng hoặc màu tiêu chuẩn: 0,002252 inch. Giấy kem: 0,0025 inch. Màu cao cấp: 0,002347 inch. (Trang bìa mềm của KDP.)',
+   'Gáy bìa mềm = số trang x hệ số. Giấy trắng đen trắng hoặc màu tiêu chuẩn: 0,002252 inch. Giấy kem: 0,0025 inch. Giấy groundwood: 0,00235 inch. Màu cao cấp: 0,002347 inch. (Trang bìa mềm và Paperback Submission Guidelines của KDP.)',
    'Rộng bìa trải mềm = bleed + bìa sau + gáy + bìa trước + bleed. Cao = bleed + chiều cao trim + bleed. Bleed là 0,125 inch (3,2 mm) ở cạnh trên, dưới và cạnh ngoài. (Trang bìa mềm của KDP.)',
    'Gáy bìa cứng = số trang x hệ số + 4,8 mm (0,189 inch). Rộng = 2 x rộng trim + gáy + hinge 10 mm + 2 x 15 mm phần gập. Cao = cao trim + 6 mm + 2 x 15 mm phần gập.',
    'Các hằng số bìa cứng (4,8 mm và 6 mm) không được in trên trang trợ giúp của KDP. Chúng khớp với kết quả đã công bố của công cụ KDP: 6 x 9 inch, 200 trang, giấy trắng = 14,214 x 10,417 inch, gáy 0,639 inch.',
@@ -264,7 +264,7 @@ function fillStatic(){
   set('pages-hint','hintPages'); set('k-spine','spine'); set('k-w','fw'); set('k-h','fh'); set('th-part','part'); set('copy','copy');
   set('cta-h','ctaH'); set('cta-p','ctaP'); set('cta-a','ctaA'); set('how-h','howH'); set('copied','copied');
   $('how').innerHTML = t('how').map(x=>'<div>'+x+'</div>').join('');
-  $('foot').innerHTML = t('foot')+' '+t('sources')+': <a href="https://kdp.amazon.com/help/topic/G201953020" target="_blank" rel="noopener">KDP paperback cover</a>, <a href="https://kdp.amazon.com/help/topic/GDTKFJPNQCBTMRV6" target="_blank" rel="noopener">KDP hardcover cover</a>, <a href="https://kdp.amazon.com/en_US/help/topic/GVBQ3CMEQW3W2VL6" target="_blank" rel="noopener">KDP trim sizes</a>, <a href="https://kdp.amazon.com/en_US/cover-calculator" target="_blank" rel="noopener">KDP Cover Calculator</a>.';
+  $('foot').innerHTML = t('foot')+' '+t('sources')+': <a href="https://kdp.amazon.com/help/topic/G201953020" target="_blank" rel="noopener">KDP paperback cover</a>, <a href="https://kdp.amazon.com/help/topic/GDTKFJPNQCBTMRV6" target="_blank" rel="noopener">KDP hardcover cover</a>, <a href="https://kdp.amazon.com/en_US/help/topic/GVBQ3CMEQW3W2VL6" target="_blank" rel="noopener">KDP trim sizes</a>, <a href="https://kdp.amazon.com/en_US/help/topic/G201857950" target="_blank" rel="noopener">KDP Paperback Submission Guidelines</a>, <a href="https://kdp.amazon.com/en_US/cover-calculator" target="_blank" rel="noopener">KDP Cover Calculator</a>.';
   buildPaper();
   buildTrim();
   $('l-en').setAttribute('aria-pressed',S.lang==='en'); $('l-vi').setAttribute('aria-pressed',S.lang==='vi');

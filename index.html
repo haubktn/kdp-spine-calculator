@@ -1,4 +1,3 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 
 <title>KDP Cover Size Calculator</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -619,7 +618,6 @@ async function downloadTemplate(){
   const say=k=>{msg.textContent=t(k); msg.hidden=false;};
   if(typeof JSZip==='undefined'||typeof PDFLib==='undefined'){say('tplLib'); return;}
   let dl=null; try{ dl=(window.claude&&claude.use)?await claude.use('downloads'):null; }catch(e){ dl=null; }
-  if(!dl){say('tplNoSave'); return;}
   btn.disabled=true; say('tplBusy');
   try{
     const name=(S.fmt==='pb'?'PAPERBACK':'HARDCOVER')+'_'+S.tw.toFixed(3)+'x'+S.th.toFixed(3)+'_'+S.pages+'_'+TPL_PAPER[S.paper]+'_en_US';
@@ -628,7 +626,11 @@ async function downloadTemplate(){
     const pdf=await tplPdf(ops,r.W,r.H,name);
     const zip=new JSZip(); zip.file(name+'.pdf',pdf); zip.file(name+'.png',png); zip.file('readme.txt',tplReadme(r,name));
     const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE'});
-    await dl.save({filename:name+'.zip',data:blob});
+    if(dl) await dl.save({filename:name+'.zip',data:blob});
+    else{ /* normal website (for example GitHub Pages): plain browser download */
+      const u=URL.createObjectURL(blob), a=document.createElement('a'); a.href=u; a.download=name+'.zip';
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),10000);
+    }
     say('tplDone');
   }catch(e){ say('tplFail'); }
   finally{ btn.disabled=false; }
@@ -641,5 +643,3 @@ fillStatic(); syncCustom(); readInputs(); render();
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 
 
-
-</body></html>

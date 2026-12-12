@@ -1,4 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+
 <title>KDP Cover Size Calculator</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -76,6 +77,24 @@ details .body{display:flex;flex-direction:column;gap:8px;margin-top:10px;color:v
 details code{font-family:var(--font-num);font-size:12.5px;color:var(--ink);background:var(--bg);padding:1px 5px;border-radius:4px}
 footer{font-size:12.5px;color:var(--muted)}
 footer a,details a{color:var(--accent)}
+.tabs{align-self:flex-start}
+.tabs button{font-size:14px;padding:9px 16px}
+textarea{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:9px 10px;width:100%;min-width:0;resize:vertical}
+.drop{border:1.5px dashed var(--line);border-radius:8px;padding:12px;background:var(--bg)}
+.drop input[type=file]{font-size:13px;width:100%;min-width:0;padding:0;border:0;background:none}
+.check{display:flex;gap:9px;align-items:flex-start;font-size:14px;text-transform:none;letter-spacing:0;font-weight:400;color:var(--ink);cursor:pointer}
+.check input{width:auto;margin-top:3px;flex:none}
+.checks{display:flex;flex-direction:column;gap:9px}
+.stats4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:560px){.stats4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stats4 .v{font-size:clamp(1.1rem,3vw,1.45rem)}
+.pv{background:var(--surface2);border-radius:8px;padding:10px;overflow-x:auto;display:flex;justify-content:center}
+.pv canvas{display:block;max-width:none}
+.pvbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pvbar .lab{font-family:var(--font-num);font-size:13px;color:var(--muted);flex:1;min-width:0}
+.btn:disabled{opacity:.5;cursor:default}
+#i-msg div+div{margin-top:4px}
+.result{display:flex;flex-direction:column;gap:16px}
 </style>
 
 <div class="wrap">
@@ -90,6 +109,7 @@ footer a,details a{color:var(--accent)}
     </div>
   </header>
 
+  <div id="pane-cover">
   <div class="grid">
     <section class="panel" aria-labelledby="in-h">
       <div class="lbl" id="in-h"></div>
@@ -152,8 +172,11 @@ footer a,details a{color:var(--accent)}
 
       <div class="actions">
         <button class="btn ghost" id="copy" type="button"></button>
+        <button class="btn" id="dl-tpl" type="button"></button>
         <span class="hint" id="copied" hidden></span>
+        <span class="hint" id="tpl-msg" hidden></span>
       </div>
+      <p class="hint" id="tpl-hint"></p>
       <pre id="fallback" hidden></pre>
     </section>
   </div>
@@ -167,6 +190,8 @@ footer a,details a{color:var(--accent)}
     <summary id="how-h"></summary>
     <div class="body" id="how"></div>
   </details>
+
+  </div>
 
   <footer id="foot"></footer>
 </div>
@@ -185,7 +210,7 @@ const HC_PAPERS = ['bw_white','bw_cream','prem_color'];
 
 const T = {
  en:{
-  h1:'KDP cover size calculator', sub:'Enter trim size, page count and paper. Get the spine width and the full wrap cover size for Amazon KDP paperback and hardcover.',
+  h1:'KDP Cover Size Calculator', sub:'Work out the spine width and full cover size for Amazon KDP paperback and hardcover, and download a cover template.', tabCover:'Cover size', tabInt:'Interior layout',
   inputs:'Book details', format:'Format', pb:'Paperback', hc:'Hardcover', unit:'Units', trim:'Trim size', custom:'Custom size', w:'Width', h:'Height',
   pages:'Page count', paper:'Paper and ink',
   p_bw_white:'Black & white, white paper', p_bw_cream:'Black & white, cream paper', p_groundwood:'Black & white, groundwood paper (paperback only)', p_std_color:'Standard color, white paper', p_prem_color:'Premium color, white paper',
@@ -193,6 +218,7 @@ const T = {
   r_trim:'Trim size (one panel)', r_spine:'Spine', r_bleed:'Bleed (each outer edge)', r_wrap:'Wrap (each side)', r_hinge:'Hinge zone (each side of spine)', r_w:'Full cover width', r_h:'Full cover height', r_px:'Pixels at 300 DPI',
   lg_bleed:'Bleed: art runs to here, gets trimmed', lg_wrap:'Wrap: folds around the board', lg_hinge:'Hinge zone: keep text and barcode out', lg_spine:'Spine', lg_bar:'Barcode, 2 x 1.2 in',
   back:'Back', front:'Front', spineLbl:'Spine',
+  dlTpl:'Download template', tplHint:'ZIP file with a PDF and a PNG at the exact full cover size, plus a readme. Use it as the bottom layer in Canva, Photoshop or Affinity.', tplBusy:'Building the template...', tplDone:'Template saved.', tplFail:'The template could not be saved. Try again.', tplNoSave:'Saving files is not available in this view. Open the page in claude.ai to download.', tplLib:'The file libraries did not load. Check your connection and reload.',
   copy:'Copy these numbers', copied:'Copied.', copyFail:'Copy is blocked here. Select the text below.',
   hintPages:'Counts every page of the interior, including blanks.',
   needPages:'Enter a page count to see the result.',
@@ -211,7 +237,7 @@ const T = {
   sources:'Sources'
  },
  vi:{
-  h1:'Máy tính kích thước bìa KDP', sub:'Nhập khổ sách (trim), số trang và loại giấy. Nhận ngay độ dày gáy và kích thước bìa trải cho sách bìa mềm và bìa cứng trên Amazon KDP.',
+  h1:'Máy tính kích thước bìa KDP', sub:'Tính độ dày gáy và kích thước bìa trải cho sách bìa mềm và bìa cứng trên Amazon KDP, kèm mẫu bìa để tải về.', tabCover:'Kích thước bìa', tabInt:'Dàn trang ruột',
   inputs:'Thông tin sách', format:'Loại bìa', pb:'Bìa mềm', hc:'Bìa cứng', unit:'Đơn vị', trim:'Khổ sách (trim)', custom:'Khổ tùy chỉnh', w:'Rộng', h:'Cao',
   pages:'Số trang', paper:'Giấy và loại in',
   p_bw_white:'Đen trắng, giấy trắng', p_bw_cream:'Đen trắng, giấy kem', p_groundwood:'Đen trắng, giấy groundwood (chỉ bìa mềm)', p_std_color:'Màu tiêu chuẩn, giấy trắng', p_prem_color:'Màu cao cấp, giấy trắng',
@@ -219,6 +245,7 @@ const T = {
   r_trim:'Khổ sách (một mặt bìa)', r_spine:'Gáy', r_bleed:'Bleed (mỗi cạnh ngoài)', r_wrap:'Phần gập (mỗi bên)', r_hinge:'Vùng hinge (mỗi bên gáy)', r_w:'Chiều rộng bìa trải', r_h:'Chiều cao bìa trải', r_px:'Số pixel ở 300 DPI',
   lg_bleed:'Bleed: hình tràn tới đây, sẽ bị cắt', lg_wrap:'Phần gập: gập ôm quanh ván bìa', lg_hinge:'Vùng hinge: không đặt chữ và mã vạch', lg_spine:'Gáy', lg_bar:'Mã vạch 2 x 1,2 inch',
   back:'Bìa sau', front:'Bìa trước', spineLbl:'Gáy',
+  dlTpl:'Tải mẫu (template)', tplHint:'File ZIP gồm PDF và PNG đúng kích thước bìa trải, kèm readme. Dùng làm lớp dưới cùng trong Canva, Photoshop hoặc Affinity.', tplBusy:'Đang tạo mẫu...', tplDone:'Đã lưu mẫu.', tplFail:'Không lưu được mẫu. Hãy thử lại.', tplNoSave:'Chế độ xem này không hỗ trợ lưu file. Hãy mở trang trong claude.ai để tải.', tplLib:'Các thư viện tạo file chưa tải được. Hãy kiểm tra kết nối và tải lại trang.',
   copy:'Sao chép số liệu', copied:'Đã sao chép.', copyFail:'Trình duyệt chặn sao chép. Hãy bôi đen đoạn bên dưới.',
   hintPages:'Tính tất cả các trang ruột, kể cả trang trắng.',
   needPages:'Nhập số trang để xem kết quả.',
@@ -262,7 +289,7 @@ function fillStatic(){
   set('h1','h1'); set('sub','sub'); set('in-h','inputs'); set('t-format','format'); set('f-pb','pb'); set('f-hc','hc');
   set('t-unit','unit'); set('t-trim','trim'); set('t-w','w'); set('t-h','h'); set('t-pages','pages'); set('t-paper','paper');
   set('pages-hint','hintPages'); set('k-spine','spine'); set('k-w','fw'); set('k-h','fh'); set('th-part','part'); set('copy','copy');
-  set('cta-h','ctaH'); set('cta-p','ctaP'); set('cta-a','ctaA'); set('how-h','howH'); set('copied','copied');
+  set('cta-h','ctaH'); set('cta-p','ctaP'); set('cta-a','ctaA'); set('how-h','howH'); set('copied','copied'); set('dl-tpl','dlTpl'); set('tpl-hint','tplHint'); $('tpl-msg').hidden=true;
   $('how').innerHTML = t('how').map(x=>'<div>'+x+'</div>').join('');
   $('foot').innerHTML = t('foot')+' '+t('sources')+': <a href="https://kdp.amazon.com/help/topic/G201953020" target="_blank" rel="noopener">KDP paperback cover</a>, <a href="https://kdp.amazon.com/help/topic/GDTKFJPNQCBTMRV6" target="_blank" rel="noopener">KDP hardcover cover</a>, <a href="https://kdp.amazon.com/en_US/help/topic/GVBQ3CMEQW3W2VL6" target="_blank" rel="noopener">KDP trim sizes</a>, <a href="https://kdp.amazon.com/en_US/help/topic/G201857950" target="_blank" rel="noopener">KDP Paperback Submission Guidelines</a>, <a href="https://kdp.amazon.com/en_US/cover-calculator" target="_blank" rel="noopener">KDP Cover Calculator</a>.';
   buildPaper();
@@ -326,7 +353,7 @@ function drawSvg(r){
     g+=rect('s-hinge',spineX-hz,trimTop,hz,ph);
     g+=rect('s-hinge',spineX+spineW,trimTop,hz,ph);
     // barcode 2 x 1.2 in, lower right of back cover: >=0.25 in from hinge, >=0.76 in from bottom edge
-    const bx=spineX-hz-0.25*sc-2*sc, by=y0+H-0.76*sc-1.2*sc;
+    const bx=spineX-hz-0.25*sc-2*sc, by=y0+H-(HC.wrap+0.76+1.2)*sc;
     if(bx>backX) g+='<rect class="s-bar" x="'+bx+'" y="'+by+'" width="'+(2*sc)+'" height="'+(1.2*sc)+'"/>';
   }
   const midY = y0+H/2;
@@ -362,7 +389,7 @@ function render(){
   const pages=S.pages;
   if(!(pages>0) || !(S.tw>0) || !(S.th>0)){
     ['v-spine','v-w','v-h'].forEach(i=>$(i).textContent='-'); ['u-spine','u-w','u-h'].forEach(i=>$(i).textContent='');
-    $('rows').innerHTML=''; $('svg').innerHTML=''; $('legend').innerHTML='';
+    $('rows').innerHTML=''; $('svg').innerHTML=''; $('legend').innerHTML=''; $('dl-tpl').disabled=true; S.out=null;
     $('msg').hidden=false; $('msg').className='note'; $('msg').textContent=t('needPages'); return;
   }
   if(S.fmt==='hc'){
@@ -370,7 +397,7 @@ function render(){
     if(pages<75||pages>550) {msgs.push(t('hcRange')); }
     if(S.paper==='prem_color') msgs.push(t('hcColor'));
   }
-  const r=calc();
+  const r=calc(); $('dl-tpl').disabled=false;
   $('v-spine').textContent = S.unit==='in'? inch(r.spine) : mm(r.spine);
   $('u-spine').textContent = (S.unit==='in'?'in  ·  ':'mm  ·  ')+alt(r.spine);
   $('v-w').textContent = S.unit==='in'? inch(r.W) : mm(r.W);
@@ -433,7 +460,186 @@ $('copy').onclick=async()=>{
     const rg=document.createRange(); rg.selectNodeContents(fb); const s=getSelection(); s.removeAllRanges(); s.addRange(rg); }
 };
 
+
+/* ---------- Template download: ZIP with PDF + PNG + readme ---------- */
+const TPL_PAPER={bw_white:'BW_WHITE',bw_cream:'BW_CREAM',groundwood:'BW_GROUNDWOOD',std_color:'COLOR_STANDARD',prem_color:'COLOR_PREMIUM'};
+const TC={bleed:'#F6DCE7',red:'#C81E6A',blue:'#0E4A6B',spine:'#D6E6EF',green:'#1B7A4B',grey:'#566471',ink:'#13202A',white:'#FFFFFF',hinge:'#F3C6D8'};
+/* Every drawing op is in inches from the top-left corner; the same list feeds the PNG canvas and the PDF page. */
+function tplOps(r){
+  const ops=[], W=r.W, H=r.H, tw=S.tw, th=S.th, sp=r.spine, pb=S.fmt==='pb';
+  const R=(x,y,w,h,o)=>ops.push(Object.assign({t:'rect',x:x,y:y,w:w,h:h},o));
+  const L=(x1,y1,x2,y2,o)=>ops.push(Object.assign({t:'line',x1:x1,y1:y1,x2:x2,y2:y2},o));
+  const TX=(s,x,y,o)=>ops.push(Object.assign({t:'text',s:s,x:x,y:y,size:14,color:TC.ink,align:'c',rot:0,bold:false},o));
+  const dash=[0.05,0.035];
+  let backX,backW,top,bh,spineX,frontX,panelW,sTop;
+  R(0,0,W,H,{fill:TC.bleed});
+  if(pb){
+    const b=PB_BLEED; top=b; bh=th; panelW=tw; backX=b; spineX=b+tw; frontX=spineX+sp;
+    R(backX,top,tw,th,{fill:TC.white}); R(frontX,top,tw,th,{fill:TC.white}); R(spineX,top,sp,th,{fill:TC.spine});
+    R(b,b,W-2*b,th,{stroke:TC.red,lw:0.008});
+    L(spineX,0,spineX,H,{stroke:TC.blue,lw:0.008,dash:dash}); L(frontX,0,frontX,H,{stroke:TC.blue,lw:0.008,dash:dash});
+    const m=0.125;
+    R(backX+m,top+m,tw-2*m,th-2*m,{stroke:TC.green,lw:0.008,dash:dash});
+    R(frontX+m,top+m,tw-2*m,th-2*m,{stroke:TC.green,lw:0.008,dash:dash});
+    if(S.pages>=79) R(spineX+0.0625,top+m,sp-0.125,th-2*m,{stroke:TC.green,lw:0.008,dash:dash});
+    if(tw>=3.5) R(spineX-0.25-2,top+th-0.25-1.2,2,1.2,{fill:TC.white,stroke:TC.grey,lw:0.008,dash:dash});
+    if(tw>=3.5) TX('BARCODE AREA',spineX-0.25-1,top+th-0.25-0.6,{size:9,color:TC.grey});
+  }else{
+    const wr=HC.wrap, hz=HC.hinge; panelW=tw+hz/2; top=wr; bh=th+HC.hAdd; backX=wr; spineX=backX+panelW; frontX=spineX+sp;
+    R(backX,top,panelW,bh,{fill:TC.white}); R(frontX,top,panelW,bh,{fill:TC.white}); R(spineX,top,sp,bh,{fill:TC.spine});
+    R(spineX-hz,top,hz,bh,{fill:TC.hinge}); R(frontX,top,hz,bh,{fill:TC.hinge});
+    R(wr,wr,W-2*wr,bh,{stroke:TC.red,lw:0.008});
+    L(spineX,0,spineX,H,{stroke:TC.blue,lw:0.008,dash:dash}); L(frontX,0,frontX,H,{stroke:TC.blue,lw:0.008,dash:dash});
+    const m=0.635;
+    R(backX+m,top+m,panelW-m-hz,bh-2*m,{stroke:TC.green,lw:0.008,dash:dash});
+    R(frontX+hz,top+m,panelW-m-hz,bh-2*m,{stroke:TC.green,lw:0.008,dash:dash});
+    const bx=spineX-hz-0.25-2, by=top+bh-0.76-1.2;
+    if(bx>backX+m){ R(bx,by,2,1.2,{fill:TC.white,stroke:TC.grey,lw:0.008,dash:dash}); TX('BARCODE AREA',bx+1,by+0.6,{size:9,color:TC.grey}); }
+  }
+  const cy=top+bh/2;
+  TX('BACK COVER',backX+panelW/2,cy,{size:20,bold:true,color:TC.grey});
+  TX('FRONT COVER',frontX+panelW/2,cy,{size:20,bold:true,color:TC.grey});
+  if(sp>=0.2){
+    const sz=Math.max(5,Math.min(14,sp*72*0.5));
+    const lab=(pb&&S.pages<79)?'SPINE (no text under 79 pages)':'SPINE '+sp.toFixed(3)+' in';
+    TX(lab,spineX+sp/2-0.35*sz/72,cy,{size:sz,bold:true,color:TC.blue,rot:90});
+  }
+  const kind=pb?'PAPERBACK':'HARDCOVER';
+  const lx=backX+(pb?0.125:0.635)+0.12, lw0=top+(pb?0.125:0.635)+0.28;
+  const lines=[kind+' COVER TEMPLATE',
+    'Trim '+tw.toFixed(3)+' x '+th.toFixed(3)+' in | '+S.pages+' pages | '+t('p_'+S.paper).replace(/[^\x20-\x7E]/g,''),
+    'Spine '+sp.toFixed(3)+' in | Full size '+W.toFixed(3)+' x '+H.toFixed(3)+' in | '+Math.round(W*300)+' x '+Math.round(H*300)+' px at 300 DPI'];
+  lines.forEach((s,i)=>TX(s,lx,lw0+i*0.2,{size:i===0?12:9,bold:i===0,align:'l'}));
+  const leg=pb
+   ? ['Pink = bleed (cut off). Red line = trim edge.','Blue dashed = spine folds. Green dashed = safe area.','Guides only: delete this layer before you upload.']
+   : ['Pink = wrap (folds inside the board). Red line = board edge.','Blue dashed = spine folds. Pale red = hinge, keep text out.','Green dashed = safe area. Guides only: delete before upload.'];
+  const ly=lw0+lines.length*0.2+0.08;
+  leg.forEach((s,i)=>TX(s,lx,ly+i*0.17,{size:8,align:'l',color:TC.grey}));
+  return ops;
+}
+function tplPng(ops,W,H){
+  const k=300, c=document.createElement('canvas'); c.width=Math.round(W*k); c.height=Math.round(H*k);
+  const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height);
+  ops.forEach(o=>{
+    x.save(); x.setLineDash((o.dash||[]).map(d=>d*k));
+    if(o.t==='rect'){
+      if(o.fill){x.fillStyle=o.fill; x.fillRect(o.x*k,o.y*k,o.w*k,o.h*k);}
+      if(o.stroke){x.strokeStyle=o.stroke; x.lineWidth=o.lw*k; x.strokeRect(o.x*k,o.y*k,o.w*k,o.h*k);}
+    }else if(o.t==='line'){
+      x.strokeStyle=o.stroke; x.lineWidth=o.lw*k; x.beginPath(); x.moveTo(o.x1*k,o.y1*k); x.lineTo(o.x2*k,o.y2*k); x.stroke();
+    }else{
+      x.fillStyle=o.color; x.font=(o.bold?'bold ':'')+(o.size/72*k)+'px Helvetica, Arial, sans-serif';
+      x.textAlign=o.align==='c'?'center':'left'; x.textBaseline='alphabetic';
+      x.translate(o.x*k,o.y*k); x.rotate(o.rot*Math.PI/180);
+      x.fillText(o.s,0,o.rot?0:0.35*o.size/72*k);
+    }
+    x.restore();
+  });
+  return new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('png')),'image/png'));
+}
+let CRC_T=null;
+function crc32(b){
+  if(!CRC_T){CRC_T=new Uint32Array(256); for(let n=0;n<256;n++){let c=n; for(let j=0;j<8;j++) c=c&1?0xEDB88320^(c>>>1):c>>>1; CRC_T[n]=c>>>0;}}
+  let c=0xFFFFFFFF; for(let i=0;i<b.length;i++) c=CRC_T[(c^b[i])&255]^(c>>>8); return (c^0xFFFFFFFF)>>>0;
+}
+/* Write 300 DPI into the PNG (pHYs chunk) so Photoshop, Affinity and Canva open it at the real print size. */
+function pngWithDpi(buf,dpi){
+  const src=new Uint8Array(buf), ppm=Math.round(dpi/0.0254);
+  const chunk=new Uint8Array(21), dv=new DataView(chunk.buffer);
+  dv.setUint32(0,9); chunk.set([0x70,0x48,0x59,0x73],4); dv.setUint32(8,ppm); dv.setUint32(12,ppm); chunk[16]=1;
+  dv.setUint32(17,crc32(chunk.subarray(4,17)));
+  const at=33, out=new Uint8Array(src.length+21);
+  out.set(src.subarray(0,at)); out.set(chunk,at); out.set(src.subarray(at),at+21); return out;
+}
+async function tplPdf(ops,W,H,title){
+  const {PDFDocument,StandardFonts,rgb,degrees}=PDFLib;
+  const doc=await PDFDocument.create(); doc.setTitle(title); doc.setCreator('KDP cover and interior tool');
+  const page=doc.addPage([W*72,H*72]);
+  const f=await doc.embedFont(StandardFonts.Helvetica), fb=await doc.embedFont(StandardFonts.HelveticaBold);
+  const col=h=>rgb(parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,parseInt(h.slice(5,7),16)/255);
+  const P=72, Y=y=>(H-y)*P;
+  ops.forEach(o=>{
+    const da=o.dash?o.dash.map(d=>d*P):undefined;
+    if(o.t==='rect'){
+      const opt={x:o.x*P,y:Y(o.y+o.h),width:o.w*P,height:o.h*P};
+      if(o.fill) opt.color=col(o.fill);
+      if(o.stroke){opt.borderColor=col(o.stroke); opt.borderWidth=o.lw*P; if(da) opt.borderDashArray=da;}
+      page.drawRectangle(opt);
+    }else if(o.t==='line'){
+      const opt={start:{x:o.x1*P,y:Y(o.y1)},end:{x:o.x2*P,y:Y(o.y2)},thickness:o.lw*P,color:col(o.stroke)}; if(da) opt.dashArray=da;
+      page.drawLine(opt);
+    }else{
+      const font=o.bold?fb:f, w=font.widthOfTextAtSize(o.s,o.size), th=-o.rot*Math.PI/180;
+      let x=o.x*P, y=Y(o.y)-(o.rot?0:0.35*o.size);
+      if(o.align==='c'){x-=Math.cos(th)*w/2; y-=Math.sin(th)*w/2;}
+      page.drawText(o.s,{x:x,y:y,size:o.size,font:font,color:col(o.color),rotate:degrees(-o.rot)});
+    }
+  });
+  return doc.save();
+}
+function tplReadme(r,name){
+  const kind=S.fmt==='pb'?'paperback':'hardcover', kindVi=S.fmt==='pb'?'bia mem':'bia cung';
+  const px=Math.round(r.W*300)+' x '+Math.round(r.H*300);
+  const paper=t('p_'+S.paper);
+  const en=[
+   'KDP COVER TEMPLATE ('+kind+')','',
+   'Trim size: '+S.tw.toFixed(3)+' x '+S.th.toFixed(3)+' in ('+(S.tw*IN).toFixed(1)+' x '+(S.th*IN).toFixed(1)+' mm)',
+   'Page count: '+S.pages,'Paper and ink: '+T.en['p_'+S.paper],
+   'Spine width: '+r.spine.toFixed(3)+' in ('+(r.spine*IN).toFixed(1)+' mm)',
+   'Full cover: '+r.W.toFixed(3)+' x '+r.H.toFixed(3)+' in ('+(r.W*IN).toFixed(1)+' x '+(r.H*IN).toFixed(1)+' mm)',
+   'Pixels at 300 DPI: '+px,'',
+   'FILES','- '+name+'.pdf : vector guides at the exact full cover size.','- '+name+'.png : the same guides at '+px+' px, 300 DPI.','',
+   'HOW TO USE',
+   '1. Open the PNG (or the PDF) in Canva, Photoshop, Affinity or similar and use it as the bottom layer.',
+   '2. Build your cover on top of it. Keep text and important images inside the green dashed safe area.',
+   '3. Hide or delete the guide layer, then export your cover as a PDF at 300 DPI before uploading to KDP.','',
+   S.fmt==='pb'
+    ? 'GUIDES: pink = 0.125 in bleed, red line = trim, blue dashed = spine folds, green dashed = safe area (0.125 in inside trim; spine text area 0.0625 in from the folds, only from 79 pages). The barcode box is only a rough guide: KDP adds a barcode to the lower right of the back cover if you leave it empty.'
+    : 'GUIDES: pink = 15 mm wrap (folds inside the board), red line = board edge, blue dashed = spine folds, pale red = 10 mm hinge (keep text and barcode out), green dashed = safe area (16 mm from the board edge). Barcode box: 2 x 1.2 in, at least 0.25 in from the hinge and 0.76 in from the bottom edge.','',
+   'These numbers come from the KDP factors published on KDP help pages'+(S.fmt==='hc'?' (the hardcover constants are matched to KDP calculator results, not printed on the help page)':'')+'. Always check them against the KDP Cover Calculator before you upload.'
+  ];
+  const vi=[
+   'MAU BIA KDP ('+kindVi+')','',
+   'Kho sach (trim): '+S.tw.toFixed(3)+' x '+S.th.toFixed(3)+' inch ('+(S.tw*IN).toFixed(1)+' x '+(S.th*IN).toFixed(1)+' mm)',
+   'So trang: '+S.pages,'Giay va loai in: '+T.vi['p_'+S.paper],
+   'Do day gay: '+r.spine.toFixed(3)+' inch ('+(r.spine*IN).toFixed(1)+' mm)',
+   'Bia trai: '+r.W.toFixed(3)+' x '+r.H.toFixed(3)+' inch ('+(r.W*IN).toFixed(1)+' x '+(r.H*IN).toFixed(1)+' mm)',
+   'So pixel o 300 DPI: '+px,'',
+   'CAC FILE','- '+name+'.pdf : duong huong dan dang vector, dung kich thuoc bia trai.','- '+name+'.png : cung noi dung o '+px+' px, 300 DPI.','',
+   'CACH DUNG',
+   '1. Mo file PNG (hoac PDF) trong Canva, Photoshop, Affinity... va dung lam lop duoi cung.',
+   '2. Thiet ke bia ben tren. Giu chu va hinh quan trong trong khung net dut mau xanh la (vung an toan).',
+   '3. An hoac xoa lop huong dan, roi xuat bia thanh PDF 300 DPI truoc khi tai len KDP.','',
+   'Hay doi chieu voi KDP Cover Calculator truoc khi tai len.'
+  ];
+  return '﻿'+en.join('\r\n')+'\r\n\r\n----------------------------------------\r\n\r\n'+vi.join('\r\n')+'\r\n';
+}
+async function downloadTemplate(){
+  const msg=$('tpl-msg'), btn=$('dl-tpl'); const r=S.out; if(!r) return;
+  const say=k=>{msg.textContent=t(k); msg.hidden=false;};
+  if(typeof JSZip==='undefined'||typeof PDFLib==='undefined'){say('tplLib'); return;}
+  let dl=null; try{ dl=(window.claude&&claude.use)?await claude.use('downloads'):null; }catch(e){ dl=null; }
+  if(!dl){say('tplNoSave'); return;}
+  btn.disabled=true; say('tplBusy');
+  try{
+    const name=(S.fmt==='pb'?'PAPERBACK':'HARDCOVER')+'_'+S.tw.toFixed(3)+'x'+S.th.toFixed(3)+'_'+S.pages+'_'+TPL_PAPER[S.paper]+'_en_US';
+    const ops=tplOps(r);
+    const png=pngWithDpi(await (await tplPng(ops,r.W,r.H)).arrayBuffer(),300);
+    const pdf=await tplPdf(ops,r.W,r.H,name);
+    const zip=new JSZip(); zip.file(name+'.pdf',pdf); zip.file(name+'.png',png); zip.file('readme.txt',tplReadme(r,name));
+    const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE'});
+    await dl.save({filename:name+'.zip',data:blob});
+    say('tplDone');
+  }catch(e){ say('tplFail'); }
+  finally{ btn.disabled=false; }
+}
+$('dl-tpl').onclick=downloadTemplate;
+
 fillStatic(); syncCustom(); readInputs(); render();
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+
+
 
 </body></html>
